@@ -196,7 +196,7 @@ fun Root(store: Store, ads: AdsController) {
                 Screen.Home -> HomeScreen(store, busy, ::start, ::resume, { screen = Screen.Stats }, { screen = Screen.Info }, { musicOpen = true })
                 Screen.Stats -> StatsScreen(store) { screen = Screen.Home }
                 Screen.Info -> InfoScreen(ads) { screen = Screen.Home }
-                is Screen.Play -> GameScreen(s.game, store, s.key, { screen = Screen.Home }, { lv -> screen = Screen.Home; start(lv, null) }, { musicOpen = true })
+                is Screen.Play -> GameScreen(s.game, store, s.key, ads, { screen = Screen.Home }, { lv -> screen = Screen.Home; start(lv, null) }, { musicOpen = true })
             }
         }
         BannerBar(ads)
@@ -323,7 +323,7 @@ fun InfoScreen(ads: AdsController, back: () -> Unit) {
 }
 
 @Composable
-fun GameScreen(g: GameState, store: Store, key: String, home: () -> Unit, next: (Level) -> Unit, music: () -> Unit) {
+fun GameScreen(g: GameState, store: Store, key: String, ads: AdsController, home: () -> Unit, next: (Level) -> Unit, music: () -> Unit) {
     BackHandler { store.saveGame(key, g); home() }
     var menu by remember { mutableStateOf(false) }
     var msg by remember { mutableStateOf<String?>(null) }
@@ -435,9 +435,14 @@ fun GameScreen(g: GameState, store: Store, key: String, home: () -> Unit, next: 
         AlertDialog(
             onDismissRequest = {}, containerColor = Color.Transparent, modifier = Modifier.background(tileBrush(Panel, 0.55f), RoundedCornerShape(28.dp)).bevel(RoundedCornerShape(28.dp)),
             title = { Text("Geschafft! 🎉", color = Gold) },
-            text = { Text("Zeit ${fmtTime(g.seconds)} · Fehler ${g.mistakes} · Tipps ${g.hints}", color = Ink) },
-            confirmButton = { TextButton(onClick = { next(g.level) }) { Text("Neues Rätsel", color = BtnInk) } },
-            dismissButton = { TextButton(onClick = home) { Text("Menü", color = Ink) } }
+            text = {
+                Column {
+                    Text("Zeit ${fmtTime(g.seconds)} · Fehler ${g.mistakes} · Tipps ${g.hints}", color = Ink)
+                    NativeCard(ads)
+                }
+            },
+            confirmButton = { TextButton(onClick = { ads.nativeVerbraucht(); next(g.level) }) { Text("Neues Rätsel", color = BtnInk) } },
+            dismissButton = { TextButton(onClick = { ads.nativeVerbraucht(); home() }) { Text("Menü", color = Ink) } }
         )
     }
 }
