@@ -12,6 +12,10 @@ on:
       run_id:
         description: "Nummer des Build-Laufs (leer = letzter erfolgreicher Build auf main)"
         required: false
+      release_name:
+        description: "Name des Releases in der Play Console (z. B. 1.2)"
+        default: "1.2"
+        required: false
       notes:
         description: "Versionshinweise (deutsch, höchstens 500 Zeichen)"
         required: false
@@ -57,4 +61,5 @@ jobs:
           releaseFiles: dist/Sudonea.aab
           track: ${{ inputs.track }}
           status: completed
+          releaseName: ${{ inputs.release_name }}
           whatsNewDirectory: ${{ inputs.notes != '' && 'whatsnew' || '' }}
