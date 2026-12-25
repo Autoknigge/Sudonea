@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -376,13 +377,15 @@ fun GameScreen(g: GameState, store: Store, key: String, ads: AdsController, home
 
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = { store.saveGame(key, g); home() }, contentPadding = PaddingValues(horizontal = 10.dp)) { Text("←", color = Gold, fontSize = 24.sp) }
+            TileButton("←", TileOcker, TileDarkInk, Modifier.width(56.dp), height = 46.dp, fontSize = 22) { store.saveGame(key, g); home() }
+            Spacer(Modifier.size(6.dp))
             Text(
                 if (g.daily != null) "★ Tagesrätsel" else g.level.label + (if (g.number > 0) " #${g.number}" else ""),
                 color = Ink, fontSize = 17.sp, modifier = Modifier.weight(1f), maxLines = 1
             )
             Text(fmtTime(g.seconds), color = Gold, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-            TextButton(onClick = { menu = true }, contentPadding = PaddingValues(horizontal = 12.dp)) { Text("⋮", color = Gold, fontSize = 24.sp) }
+            Spacer(Modifier.size(6.dp))
+            TileButton("⋮", TileOlive, TileLightInk, Modifier.width(52.dp), height = 46.dp, fontSize = 22) { menu = true }
         }
         Box(Modifier.fillMaxWidth()) {
             Board(g)
