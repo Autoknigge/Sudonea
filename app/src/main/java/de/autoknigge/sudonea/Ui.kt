@@ -49,6 +49,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.zIndex
@@ -136,18 +140,47 @@ fun Modifier.bevel(shape: androidx.compose.ui.graphics.Shape): Modifier = this.b
     1.5.dp, Brush.linearGradient(listOf(Color.White.copy(alpha = 0.6f), Color.Transparent, Color.Black.copy(alpha = 0.5f)), start = Offset.Zero, end = Offset.Infinite), shape
 )
 
+/** Glänzende 3D-Kachel wie in der PDF Profi Werkstatt: Schatten, Goldrahmen, gewölbte Fläche, Glanzlicht oben. */
+fun Modifier.glossTile(base: Color, corner: Dp = 20.dp): Modifier = this.drawBehind {
+    val r = corner.toPx(); val cr = CornerRadius(r)
+    val sx = 3.dp.toPx(); val sy = 6.dp.toPx()
+    val w = size.width - sx; val h = size.height - sy
+    drawRoundRect(Color(0x99000000), topLeft = Offset(sx, sy), size = Size(w, h), cornerRadius = cr)
+    drawRoundRect(Brush.linearGradient(listOf(Color(0xFFFFF3BD), Color(0xFFD9A93A), Color(0xFF4A2E10)), start = Offset.Zero, end = Offset(w, h)), size = Size(w, h), cornerRadius = cr)
+    val b = 3.dp.toPx()
+    val iw = w - 2 * b; val ih = h - 2 * b
+    drawRoundRect(
+        Brush.verticalGradient(listOf(androidx.compose.ui.graphics.lerp(base, Color.White, 0.4f), base, androidx.compose.ui.graphics.lerp(base, Color.Black, 0.5f)), startY = b, endY = b + ih),
+        topLeft = Offset(b, b), size = Size(iw, ih), cornerRadius = CornerRadius(r - b)
+    )
+    val gh = (ih * 0.45f).coerceAtMost(34.dp.toPx())
+    drawRoundRect(
+        Brush.verticalGradient(listOf(Color(0x80FFFFFF), Color(0x05FFFFFF)), startY = b + 3.dp.toPx(), endY = b + 3.dp.toPx() + gh),
+        topLeft = Offset(b + 6.dp.toPx(), b + 3.dp.toPx()), size = Size(iw - 12.dp.toPx(), gh), cornerRadius = CornerRadius(r * 0.7f)
+    )
+}
+
+// Farben der Kacheln (wie PDF Profi Werkstatt): Fläche und passende Schrift
+val TileYellow = Color(0xFFE59B00); val TileOcker = Color(0xFFD88120); val TileRed = Color(0xFFAE3019)
+val TileBrown = Color(0xFF723E1B); val TileOlive = Color(0xFF5D710F); val TileGreen = Color(0xFF204632)
+val TileDarkInk = Color(0xFF2A1B08); val TileLightInk = Color(0xFFF8E7A4)
+
 @Composable
-private fun HomeTile(text: String, sub: String?, color: Color, ink: Color, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(30.dp)
+fun TileButton(text: String, color: Color, ink: Color, modifier: Modifier = Modifier, sub: String? = null, height: Dp = 66.dp, fontSize: Int = 17, onClick: () -> Unit) {
     Box(
-        Modifier.fillMaxWidth().height(60.dp).clip(shape).background(tileBrush(color, 0.28f)).bevel(shape).clickable(onClick = onClick),
+        modifier.fillMaxWidth().height(height).glossTile(color).clickable(onClick = onClick).padding(end = 3.dp, bottom = 6.dp),
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(text, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = ink)
+            Text(text, fontSize = fontSize.sp, fontWeight = FontWeight.Bold, color = ink, textAlign = TextAlign.Center)
             if (sub != null) Text(sub, fontSize = 12.sp, color = ink)
         }
     }
+}
+
+@Composable
+private fun HomeTile(text: String, sub: String?, color: Color, ink: Color, onClick: () -> Unit) {
+    TileButton(text, color, ink, sub = sub, fontSize = 18, onClick = onClick)
 }
 
 fun fmtTime(s: Int) = "%d:%02d".format(s / 60, s % 60)
@@ -256,10 +289,11 @@ fun HomeScreen(store: Store, busy: Boolean, start: (Level, String?) -> Unit, res
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-            TextButton(onClick = stats) { Text("Statistik & Verlauf", color = Gold) }
-            TextButton(onClick = info) { Text("Info & Datenschutz", color = Gold) }
+            TileButton("Statistik & Verlauf", TileOlive, TileLightInk, Modifier.weight(1f), height = 56.dp, fontSize = 14, onClick = stats)
+            Spacer(Modifier.size(6.dp))
+            TileButton("Info & Datenschutz", TileGreen, TileLightInk, Modifier.weight(1f), height = 56.dp, fontSize = 14, onClick = info)
         }
-        OutlinedButton(onClick = music, modifier = Modifier.fillMaxWidth()) { Text("🎵 Musik", color = Ink) }
+        TileButton("🎵 Musik", TileBrown, TileLightInk, height = 56.dp, onClick = music)
     }
     del?.let { g ->
         AlertDialog(
@@ -302,7 +336,7 @@ fun StatsScreen(store: Store, back: () -> Unit) {
                 TextButton(onClick = { store.deleteHistory(i); refresh++ }) { Text("🗑", fontSize = 20.sp) }
             }
         }
-        OutlinedButton(onClick = back, modifier = Modifier.fillMaxWidth()) { Text("Zurück", color = Ink) }
+        TileButton("Zurück", TileGreen, TileLightInk, height = 56.dp, onClick = back)
     }
 }
 
@@ -315,10 +349,10 @@ fun InfoScreen(ads: AdsController, back: () -> Unit) {
         Text("Info", fontSize = 26.sp, color = Gold, fontWeight = FontWeight.Bold)
         Text("Sudonea erstellt jedes Rätsel auf deinem Gerät und prüft, dass es genau eine Lösung hat. Der Tipp erklärt dir die nächste Technik, statt nur die Zahl zu verraten. Spielstände und Statistik bleiben auf deinem Gerät.", color = Ink)
         Text("Die Werbung am unteren Rand finanziert die App.", color = Muted)
-        OutlinedButton(onClick = { open("https://autoknigge.de/sudonea/datenschutz.html") }, modifier = Modifier.fillMaxWidth()) { Text("Datenschutzerklärung", color = Ink) }
-        if (ads.privacyOptionsRequired) OutlinedButton(onClick = { ads.showPrivacyOptions() }, modifier = Modifier.fillMaxWidth()) { Text("Werbe-Einwilligung ändern", color = Ink) }
+        TileButton("Datenschutzerklärung", TileOcker, TileDarkInk, height = 56.dp) { open("https://autoknigge.de/sudonea/datenschutz.html") }
+        if (ads.privacyOptionsRequired) TileButton("Werbe-Einwilligung ändern", TileRed, TileLightInk, height = 56.dp) { ads.showPrivacyOptions() }
         Text("Eine Idee von autoknigge.de", color = Gold, modifier = Modifier.clickable { open("https://autoknigge.de") })
-        OutlinedButton(onClick = back, modifier = Modifier.fillMaxWidth()) { Text("Zurück", color = Ink) }
+        TileButton("Zurück", TileGreen, TileLightInk, height = 56.dp, onClick = back)
     }
 }
 
@@ -593,6 +627,6 @@ fun CrashScreen(trace: String, proceed: () -> Unit) {
         Button(onClick = {
             ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, trace), "Fehlerbericht teilen"))
         }, modifier = Modifier.fillMaxWidth()) { Text("Fehlerbericht teilen") }
-        OutlinedButton(onClick = proceed, modifier = Modifier.fillMaxWidth()) { Text("Weiter zur App", color = Ink) }
+        TileButton("Weiter zur App", TileOcker, TileDarkInk, height = 56.dp, onClick = proceed)
     }
 }

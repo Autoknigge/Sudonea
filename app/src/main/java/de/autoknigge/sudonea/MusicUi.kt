@@ -77,12 +77,8 @@ fun MusicDialog(onDismiss: () -> Unit) {
                     TextButton(onClick = { music.next() }) { Text("⏭", fontSize = 26.sp, color = Ink) }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    OutlinedButton(onClick = { music.shuffle = !music.shuffle }, modifier = Modifier.weight(1f)) {
-                        Text(if (music.shuffle) "🔀 Zufall: an" else "🔀 Zufall: aus", color = Ink, fontSize = 12.sp)
-                    }
-                    OutlinedButton(onClick = { music.repeat = !music.repeat }, modifier = Modifier.weight(1f)) {
-                        Text(if (music.repeat) "🔁 Wiederholen: an" else "🔁 Wiederholen: aus", color = Ink, fontSize = 12.sp)
-                    }
+                    TileButton(if (music.shuffle) "🔀 Zufall: an" else "🔀 Zufall: aus", if (music.shuffle) TileOlive else TileBrown, TileLightInk, Modifier.weight(1f), height = 52.dp, fontSize = 12) { music.shuffle = !music.shuffle }
+                    TileButton(if (music.repeat) "🔁 Wiederholen: an" else "🔁 Wiederholen: aus", if (music.repeat) TileOlive else TileBrown, TileLightInk, Modifier.weight(1f), height = 52.dp, fontSize = 12) { music.repeat = !music.repeat }
                 }
                 Text("Lautstärke der Musik", color = Muted, fontSize = 12.sp)
                 Slider(value = vol, onValueChange = { vol = it; music.volume = it })
@@ -98,9 +94,7 @@ fun MusicDialog(onDismiss: () -> Unit) {
                         }
                     }
                 }
-                OutlinedButton(onClick = { picker.launch(arrayOf("audio/*", "video/*")) }, modifier = Modifier.fillMaxWidth()) {
-                    Text("＋ Dateien hinzufügen (Musik oder Video)", color = Ink, fontSize = 13.sp)
-                }
+                TileButton("＋ Dateien hinzufügen (Musik oder Video)", TileOcker, TileDarkInk, height = 52.dp, fontSize = 13) { picker.launch(arrayOf("audio/*", "video/*")) }
                 Text("Es läuft nur der Ton. Die Musik läuft weiter, wenn du eine andere App öffnest. In der Benachrichtigung steuerst du sie.", color = Muted, fontSize = 11.sp)
             }
         },
