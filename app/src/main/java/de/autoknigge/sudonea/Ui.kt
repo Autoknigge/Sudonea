@@ -350,6 +350,7 @@ fun InfoScreen(ads: AdsController, back: () -> Unit) {
         Text("Sudonea erstellt jedes Rätsel auf deinem Gerät und prüft, dass es genau eine Lösung hat. Der Tipp erklärt dir die nächste Technik, statt nur die Zahl zu verraten. Spielstände und Statistik bleiben auf deinem Gerät.", color = Ink)
         Text("Die Werbung am unteren Rand finanziert die App.", color = Muted)
         TileButton("Datenschutzerklärung", TileOcker, TileDarkInk, height = 56.dp) { open("https://autoknigge.de/sudonea/datenschutz.html") }
+        TileButton("Impressum", TileYellow, TileDarkInk, height = 56.dp) { open("https://autoknigge.de/impressum") }
         if (ads.privacyOptionsRequired) TileButton("Werbe-Einwilligung ändern", TileRed, TileLightInk, height = 56.dp) { ads.showPrivacyOptions() }
         Text("Eine Idee von autoknigge.de", color = Gold, modifier = Modifier.clickable { open("https://autoknigge.de") })
         TileButton("Zurück", TileGreen, TileLightInk, height = 56.dp, onClick = back)
