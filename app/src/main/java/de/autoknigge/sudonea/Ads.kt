@@ -50,6 +50,11 @@ class AdsController(private val activity: Activity) {
     var nativeAd by mutableStateOf<NativeAd?>(null)
         private set
     private var nativeLoading = false
+
+    /** Native Anzeige für das Hauptmenü. */
+    var homeAd by mutableStateOf<NativeAd?>(null)
+        private set
+    private var homeLoading = false
     private val startedAt = System.currentTimeMillis()
     private var startShown = false
 
@@ -125,6 +130,28 @@ class AdsController(private val activity: Activity) {
             .build().loadAd(AdRequest.Builder().build())
     }
 
+    /** Lädt die Native-Anzeige für das Hauptmenü (nur wenn Werbung erlaubt ist). */
+    fun loadHomeNative() {
+        if (!ready || homeLoading || homeAd != null) return
+        homeLoading = true
+        AdLoader.Builder(activity, BuildConfig.ADMOB_NATIVE_HOME_ID)
+            .forNativeAd { ad ->
+                homeLoading = false
+                if (activity.isDestroyed) { ad.destroy(); return@forNativeAd }
+                homeAd = ad
+            }
+            .withAdListener(object : AdListener() {
+                override fun onAdFailedToLoad(error: LoadAdError) { homeLoading = false }
+            })
+            .withNativeAdOptions(NativeAdOptions.Builder().build())
+            .build().loadAd(AdRequest.Builder().build())
+    }
+
+    fun releaseHomeNative() {
+        homeAd?.destroy()
+        homeAd = null
+    }
+
     /** Nach dem Anzeigen die verbrauchte Anzeige freigeben und die nächste laden. */
     fun nativeVerbraucht() {
         nativeAd?.destroy()
@@ -171,8 +198,8 @@ fun BannerBar(ads: AdsController) {
 
 /** Native Anzeige als Karte, deutlich als "Anzeige" gekennzeichnet. Nichts, solange keine geladen ist. */
 @Composable
-fun NativeCard(ads: AdsController) {
-    val ad = ads.nativeAd ?: return
+fun NativeCard(ads: AdsController, shown: NativeAd? = ads.nativeAd) {
+    val ad = shown ?: return
     val ink = Palettes.cur.ink.toArgb()
     AndroidView(
         modifier = Modifier.fillMaxWidth(),

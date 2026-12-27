@@ -15,6 +15,7 @@ fun setting(name: String, fallback: String): String =
 val admobAppId = setting("ADMOB_APP_ID", "ca-app-pub-7178658520690671~5113985943")
 val admobBannerId = setting("ADMOB_BANNER_ID", "ca-app-pub-7178658520690671/3393710164")
 val admobNativeId = setting("ADMOB_NATIVE_ID", "ca-app-pub-7178658520690671/2492589820")
+val admobNativeHomeId = setting("ADMOB_NATIVE_HOME_ID", "ca-app-pub-7178658520690671/5783224269")
 val admobStartId = setting("ADMOB_START_ID", "ca-app-pub-7178658520690671/6048691455")
 
 val keystoreFile = setting("KEYSTORE_FILE", "")
@@ -33,6 +34,7 @@ android {
         manifestPlaceholders["admobAppId"] = admobAppId
         buildConfigField("String", "ADMOB_BANNER_ID", "\"$admobBannerId\"")
         buildConfigField("String", "ADMOB_NATIVE_ID", "\"$admobNativeId\"")
+        buildConfigField("String", "ADMOB_NATIVE_HOME_ID", "\"$admobNativeHomeId\"")
         buildConfigField("String", "ADMOB_START_ID", "\"$admobStartId\"")
     }
 

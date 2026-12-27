@@ -227,7 +227,7 @@ fun Root(store: Store, ads: AdsController) {
     Column(Modifier.fillMaxSize().background(gradBg(Forest, Palettes.cur.light)).statusBarsPadding()) {
         Box(Modifier.weight(1f)) {
             when (val s = screen) {
-                Screen.Home -> HomeScreen(store, busy, ::start, ::resume, { screen = Screen.Stats }, { screen = Screen.Info }, { musicOpen = true })
+                Screen.Home -> HomeScreen(store, ads, busy, ::start, ::resume, { screen = Screen.Stats }, { screen = Screen.Info }, { musicOpen = true })
                 Screen.Stats -> StatsScreen(store) { screen = Screen.Home }
                 Screen.Info -> InfoScreen(ads) { screen = Screen.Home }
                 is Screen.Play -> GameScreen(s.game, store, s.key, ads, { screen = Screen.Home }, { lv -> screen = Screen.Home; start(lv, null) }, { musicOpen = true })
@@ -253,7 +253,7 @@ private fun GoldButton(text: String, sub: String? = null, onClick: () -> Unit) {
 }
 
 @Composable
-fun HomeScreen(store: Store, busy: Boolean, start: (Level, String?) -> Unit, resume: (GameState) -> Unit, stats: () -> Unit, info: () -> Unit, music: () -> Unit) {
+fun HomeScreen(store: Store, ads: AdsController, busy: Boolean, start: (Level, String?) -> Unit, resume: (GameState) -> Unit, stats: () -> Unit, info: () -> Unit, music: () -> Unit) {
     val today = LocalDate.now().toString()
     val done = store.dailyDone(today)
     val streak = store.streak()
@@ -295,7 +295,10 @@ fun HomeScreen(store: Store, busy: Boolean, start: (Level, String?) -> Unit, res
             TileButton("Info & Datenschutz", TileGreen, TileLightInk, Modifier.weight(1f), height = 56.dp, fontSize = 14, onClick = info)
         }
         TileButton("🎵 Musik", TileBrown, TileLightInk, height = 56.dp, onClick = music)
+        NativeCard(ads, ads.homeAd)
     }
+    androidx.compose.runtime.LaunchedEffect(ads.ready) { ads.loadHomeNative() }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { ads.releaseHomeNative() } }
     del?.let { g ->
         AlertDialog(
             onDismissRequest = { del = null }, containerColor = Color.Transparent, modifier = Modifier.background(tileBrush(Panel, 0.55f), RoundedCornerShape(28.dp)).bevel(RoundedCornerShape(28.dp)),
